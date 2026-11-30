@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+  body { background: #09090b; color: #fff; overflow-x: hidden; min-height: 100vh; }
+  
+  /* Fond subtil */
+  .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 50% 0%, rgba(100, 0, 255, 0.15) 0%, transparent 50%); }
+
+  /* Header */
+  header { text-align: center; padding: 40px 20px 30px; }
+  header h1 { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  header p { color: #666; font-size: 14px; margin-top: 5px; }
+
+  /* Menu de jeux */
+  .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 20px 100px; max-width: 600px; margin: 0 auto; }
+  .game-card { background: #141417; border: 1px solid #27272a; border-radius: 16px; padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .game-card:hover { border-color: #7c3aed; transform: translateY(-3px); }
+  .game-icon { font-size: 32px; margin-bottom: 12px; }
+  .game-title { font-size: 14px; font-weight: 600; color: #fff; }
+
+  /* Overlay Jeu */
+  .game-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #09090b; z-index: 1000; display: none; flex-direction: column; padding: 20px; }
+  .overlay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-top: 20px; }
+  .overlay-header h2 { font-size: 20px; font-weight: 600; }
+  .btn-close { background: #141417; border: 1px solid #27272a; color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .game-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+  /* Boutons */
+  .btn-game { background: #7c3aed; color: #fff; border: none; padding: 15px 30px; border-radius: 12px; font-weight: 600; font-size: 16px; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+  .btn-game:active { transform: scale(0.95); }
+  .input-game { padding: 15px; border-radius: 12px; border: 1px solid #27272a; background: #141417; color: #fff; font-size: 18px; text-align: center; margin-top: 15px; outline: none; width: 100%; max-width: 250px; }
+
+  /* Memory */
+  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 300px; }
+  .mem-card { background: #141417; border: 1px solid #27272a; height: 70px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 24px; cursor: pointer; transition: 0.2s; }
+  .mem-card.flipped { background: #7c3aed; }
+
+  /* Réflexe */
+  .reflex-box { width: 100%; height: 200px; border-radius: 16px; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<header>
+  <h1>Arcade</h1>
+  <p>Choisis ton jeu.</p>
+</header>
+
+<div class="games-grid">
+  <div class="game-card" onclick="openGame('memory')">
+    <div class="game-icon">🧠</div>
+    <div class="game-title">Memory</div>
+  </div>
+  <div class="game-card" onclick="openGame('reflex')">
+    <div class="game-icon">⚡</div>
+    <div class="game-title">Réflexe</div>
+  </div>
+  <div class="game-card" onclick="openGame('guess')">
+    <div class="game-icon">🔢</div>
+    <div class="game-title">Devine le Nombre</div>
+  </div>
+  <div class="game-card" onclick="openGame('clicker')">
+    <div class="game-icon">👆</div>
+    <div class="game-title">Clicker</div>
+  </div>
+</div>
+
+<div class="game-overlay" id="gameOverlay">
+  <div class="overlay-header">
+    <h2 id="gameTitle">Jeu</h2>
+    <button class="btn-close" onclick="closeGame()">Fermer</button>
+  </div>
+  <div class="game-area" id="gameArea"></div>
+</div>
+
+<script>
+  const overlay = document.getElementById('gameOverlay');
+  const area = document.getElementById('gameArea');
+  const title = document.getElementById('gameTitle');
+
+  function openGame(type) {
+    overlay.style.display = 'flex';
+    area.innerHTML = '';
+    
+    if(type === 'memory') startMemory();
+    if(type === 'reflex') startReflex();
+    if(type === 'guess') startGuess();
+    if(type === 'clicker') startClicker();
+  }
+
+  function closeGame() {
+    overlay.style.display = 'none';
+    area.innerHTML = '';
+  }
+
+  // 1. MEMORY
+  function startMemory() {
+    title.innerText = "🧠 Memory";
+    const icons = ['🎮', '🎧', '👾', '🔥', '🎮', '🎧', '👾', '🔥'];
+    icons.sort(() => 0.5 - Math.random());
+    let flipped = [];
+    let matched = 0;
+    
+    area.innerHTML = `<p style="color:#666; margin-bottom:20px;">Trouve les paires.</p>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <h3 id="memStatus" style="margin-top:20px; color:#7c3aed;"></h3>`;
+      
+    const grid = document.getElementById('memoryGrid');
+    icons.forEach((e) => {
+      const card = document.createElement('div');
+      card.className = 'mem-card';
+      card.innerText = "?";
+      card.dataset.val = e;
+      card.onclick = () => {
+        if (card.innerText !== "?" || flipped.length === 2) return;
+        card.innerText = e;
+        flipped.push(card);
+        if (flipped.length === 2) {
+          if (flipped[0].dataset.val === flipped[1].dataset.val) {
+            matched++;
+            flipped = [];
+            if (matched === 4) document.getElementById('memStatus').innerText = "Gagné !";
+          } else {
+            setTimeout(() => {
+              flipped.forEach(c => c.innerText = "?");
+              flipped = [];
+            }, 800);
+          }
+        }
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  // 2. RÉFLEXE
+  function startReflex() {
+    title.innerText = "⚡ Réflexe";
+    area.innerHTML = `
+      <p style="color:#666; margin-bottom:20px;">Clique dès que la boîte devient verte.</p>
+      <div id="reflexBox" class="reflex-box" style="background:#141417; border:1px solid #27272a;">Attends...</div>
+    `;
+    const box = document.getElementById('reflexBox');
+    const delay = Math.random() * 3000 + 2000;
+    
+    setTimeout(() => {
+      box.style.background = '#22c55e';
+      box.innerText = 'CLIQUE !';
+      const start = Date.now();
+      box.onclick = () => {
+        const time = Date.now() - start;
+        box.style.background = '#141417';
+        box.innerText = `${time} ms`;
+        box.onclick = null;
+      };
+    }, delay);
+  }
+
+  // 3. DEVINE LE NOMBRE
+  function startGuess() {
+    title.innerText = "🔢 Devine le Nombre";
+    const secret = Math.floor(Math.random() * 50) + 1;
+    area.innerHTML = `
+      <p style="color:#666; margin-bottom:15px;">Entre 1 et 50.</p>
+      <input type="number" id="guessInput" class="input-game" placeholder="Ton nombre...">
+      <button class="btn-game" onclick="checkGuess(${secret})">Valider</button>
+      <h3 id="guessResult" style="margin-top:20px;"></h3>
+    `;
+  }
+  
+  function checkGuess(secret) {
+    const val = parseInt(document.getElementById('guessInput').value);
+    const res = document.getElementById('guessResult');
+    if (val === secret) res.innerText = "Gagné !";
+    else if (val < secret) res.innerText = "Plus grand.";
+    else res.innerText = "Plus petit.";
+  }
+
+  // 4. CLICKER
+  function startClicker() {
+    title.innerText = "👆 Clicker";
+    let score = 0;
+    area.innerHTML = `
+      <h3 id="clickScore" style="font-size:40px; margin-bottom:20px;">0</h3>
+      <button id="clickBtn" class="btn-game" style="font-size:24px; padding:30px 50px;">Clique</button>
+    `;
+    document.getElementById('clickBtn').onclick = () => {
+      score++;
+      document.getElementById('clickScore').innerText = score;
+    };
+  }
+</script>
+
+</body>
+</html>
