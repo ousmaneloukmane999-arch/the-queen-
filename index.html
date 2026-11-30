@@ -3,74 +3,83 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Arcade</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<title>Nihalou Glam ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-  body { background: #09090b; color: #fff; overflow-x: hidden; min-height: 100vh; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff0f5; color: #4a4a4a; font-family: 'Quicksand', sans-serif; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
   
-  /* Fond subtil */
-  .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 50% 0%, rgba(100, 0, 255, 0.15) 0%, transparent 50%); }
+  /* Fond avec paillettes */
+  .bg-sparkle { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-image: radial-gradient(#ffb6c1 1px, transparent 1px); background-size: 30px 30px; opacity: 0.3; }
 
   /* Header */
-  header { text-align: center; padding: 40px 20px 30px; }
-  header h1 { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
-  header p { color: #666; font-size: 14px; margin-top: 5px; }
+  header { text-align: center; padding: 40px 20px 20px; }
+  h1 { font-family: 'Dancing Script', cursive; font-size: 45px; color: #d81b60; text-shadow: 2px 2px 0px #fff; margin-bottom: 5px; }
+  header p { color: #888; font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
 
-  /* Menu de jeux */
-  .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 20px 100px; max-width: 600px; margin: 0 auto; }
-  .game-card { background: #141417; border: 1px solid #27272a; border-radius: 16px; padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.2s; }
-  .game-card:hover { border-color: #7c3aed; transform: translateY(-3px); }
-  .game-icon { font-size: 32px; margin-bottom: 12px; }
-  .game-title { font-size: 14px; font-weight: 600; color: #fff; }
+  /* Menu Filtre */
+  .filters { display: flex; justify-content: center; gap: 10px; padding: 20px; overflow-x: auto; scrollbar-width: none; }
+  .filter-btn { background: #fff; border: 2px solid #f8bbd0; color: #d81b60; padding: 8px 20px; border-radius: 20px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.3s; white-space: nowrap; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .filter-btn.active, .filter-btn:hover { background: #d81b60; color: #fff; border-color: #d81b60; transform: translateY(-2px); }
 
-  /* Overlay Jeu */
-  .game-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #09090b; z-index: 1000; display: none; flex-direction: column; padding: 20px; }
+  /* Grille de Jeux */
+  .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 10px 20px 40px; max-width: 600px; margin: 0 auto; flex: 1; }
+  .game-card { background: #fff; border-radius: 20px; padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.3s; box-shadow: 0 8px 15px rgba(216, 27, 96, 0.1); border: 2px solid transparent; }
+  .game-card:hover { transform: translateY(-5px); border-color: #f8bbd0; box-shadow: 0 12px 20px rgba(216, 27, 96, 0.2); }
+  .game-icon { font-size: 40px; margin-bottom: 10px; }
+  .game-title { font-weight: 700; font-size: 15px; color: #d81b60; }
+
+  /* Overlay (Zone de Jeu) */
+  .game-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff0f5; z-index: 1000; display: none; flex-direction: column; padding: 20px; }
   .overlay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-top: 20px; }
-  .overlay-header h2 { font-size: 20px; font-weight: 600; }
-  .btn-close { background: #141417; border: 1px solid #27272a; color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .overlay-header h2 { font-family: 'Dancing Script', cursive; font-size: 30px; color: #d81b60; }
+  .btn-close { background: #d81b60; border: none; color: #fff; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+  
   .game-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-
+  
   /* Boutons */
-  .btn-game { background: #7c3aed; color: #fff; border: none; padding: 15px 30px; border-radius: 12px; font-weight: 600; font-size: 16px; cursor: pointer; margin-top: 20px; transition: 0.2s; }
-  .btn-game:active { transform: scale(0.95); }
-  .input-game { padding: 15px; border-radius: 12px; border: 1px solid #27272a; background: #141417; color: #fff; font-size: 18px; text-align: center; margin-top: 15px; outline: none; width: 100%; max-width: 250px; }
+  .btn-game { background: #d81b60; color: #fff; border: none; padding: 15px 30px; border-radius: 25px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 20px; transition: 0.2s; box-shadow: 0 5px 15px rgba(216, 27, 96, 0.3); }
+  .btn-game:hover { background: #ad1457; }
+  .input-game { padding: 15px; border-radius: 20px; border: 2px solid #f8bbd0; background: #fff; color: #d81b60; font-family: 'Quicksand', sans-serif; font-size: 18px; font-weight: bold; text-align: center; outline: none; width: 100%; max-width: 250px; margin-top: 15px; }
+  .status-text { color: #d81b60; font-size: 20px; font-weight: 700; margin-top: 20px; }
 
   /* Memory */
-  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 300px; }
-  .mem-card { background: #141417; border: 1px solid #27272a; height: 70px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 24px; cursor: pointer; transition: 0.2s; }
-  .mem-card.flipped { background: #7c3aed; }
+  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 320px; }
+  .mem-card { background: #fff; border: 2px solid #f8bbd0; height: 70px; display: flex; align-items: center; justify-content: center; border-radius: 15px; font-size: 28px; cursor: pointer; transition: 0.2s; }
+  .mem-card.flipped { background: #fce4ec; border-color: #d81b60; }
 
-  /* Réflexe */
-  .reflex-box { width: 100%; height: 200px; border-radius: 16px; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+  /* Footer signature */
+  .footer-signature { text-align: center; padding: 20px; font-size: 14px; color: #d81b60; font-weight: 700; letter-spacing: 1px; margin-bottom: 20px; }
 </style>
 </head>
 <body>
 
-<div class="bg-glow"></div>
+<div class="bg-sparkle"></div>
 
 <header>
-  <h1>Arcade</h1>
-  <p>Choisis ton jeu.</p>
+  <h1>Nihalou Glam ✨</h1>
+  <p>Ton espace de jeu</p>
 </header>
 
-<div class="games-grid">
-  <div class="game-card" onclick="openGame('memory')">
-    <div class="game-icon">🧠</div>
-    <div class="game-title">Memory</div>
-  </div>
-  <div class="game-card" onclick="openGame('reflex')">
-    <div class="game-icon">⚡</div>
-    <div class="game-title">Réflexe</div>
-  </div>
-  <div class="game-card" onclick="openGame('guess')">
-    <div class="game-icon">🔢</div>
-    <div class="game-title">Devine le Nombre</div>
-  </div>
-  <div class="game-card" onclick="openGame('clicker')">
-    <div class="game-icon">👆</div>
-    <div class="game-title">Clicker</div>
-  </div>
+<div class="filters">
+  <button class="filter-btn active" onclick="filterGames('all', this)">TOUS</button>
+  <button class="filter-btn" onclick="filterGames('mode', this)">MODE</button>
+  <button class="filter-btn" onclick="filterGames('fun', this)">FUN</button>
+</div>
+
+<div class="games-grid" id="gamesGrid">
+  <div class="game-card" data-cat="mode" onclick="openGame('memory')"><div class="game-icon">💎</div><div class="game-title">Mémoire Bijoux</div></div>
+  <div class="game-card" data-cat="fun" onclick="openGame('color')"><div class="game-icon">💅</div><div class="game-title">Couleur Ongles</div></div>
+  <div class="game-card" data-cat="fun" onclick="openGame('reflex')"><div class="game-icon">⚡</div><div class="game-title">Réflexe</div></div>
+  <div class="game-card" data-cat="fun" onclick="openGame('quiz')"><div class="game-icon">🧠</div><div class="game-title">Quiz Mode</div></div>
+  <div class="game-card" data-cat="mode" onclick="openGame('outfit')"><div class="game-icon">👗</div><div class="game-title">Tenue Parfaite</div></div>
+  <div class="game-card" data-cat="fun" onclick="openGame('rps')"><div class="game-icon">👛</div><div class="game-title">PFC Glamour</div></div>
+  <div class="game-card" data-cat="fun" onclick="openGame('target')"><div class="game-icon">🎯</div><div class="game-title">Cible Cœur</div></div>
+  <div class="game-card" data-cat="fun" onclick="openGame('guess')"><div class="game-icon">🔢</div><div class="game-title">Devine</div></div>
+</div>
+
+<div class="footer-signature">
+  Fait avec 💜 par Ousmane
 </div>
 
 <div class="game-overlay" id="gameOverlay">
@@ -82,6 +91,14 @@
 </div>
 
 <script>
+  function filterGames(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.game-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+    });
+  }
+
   const overlay = document.getElementById('gameOverlay');
   const area = document.getElementById('gameArea');
   const title = document.getElementById('gameTitle');
@@ -89,30 +106,25 @@
   function openGame(type) {
     overlay.style.display = 'flex';
     area.innerHTML = '';
-    
     if(type === 'memory') startMemory();
+    if(type === 'color') startColor();
     if(type === 'reflex') startReflex();
+    if(type === 'quiz') startQuiz();
+    if(type === 'outfit') startOutfit();
+    if(type === 'rps') startRPS();
+    if(type === 'target') startTarget();
     if(type === 'guess') startGuess();
-    if(type === 'clicker') startClicker();
   }
 
-  function closeGame() {
-    overlay.style.display = 'none';
-    area.innerHTML = '';
-  }
+  function closeGame() { overlay.style.display = 'none'; area.innerHTML = ''; }
 
   // 1. MEMORY
   function startMemory() {
-    title.innerText = "🧠 Memory";
-    const icons = ['🎮', '🎧', '👾', '🔥', '🎮', '🎧', '👾', '🔥'];
+    title.innerText = "💎 Mémoire Bijoux";
+    const icons = ['💍', '💄', '👠', '👜', '💍', '💄', '👠', '👜'];
     icons.sort(() => 0.5 - Math.random());
-    let flipped = [];
-    let matched = 0;
-    
-    area.innerHTML = `<p style="color:#666; margin-bottom:20px;">Trouve les paires.</p>
-      <div class="memory-grid" id="memoryGrid"></div>
-      <h3 id="memStatus" style="margin-top:20px; color:#7c3aed;"></h3>`;
-      
+    let flipped = []; let matched = 0;
+    area.innerHTML = `<div class="memory-grid" id="memoryGrid"></div><h3 id="memStatus" class="status-text"></h3>`;
     const grid = document.getElementById('memoryGrid');
     icons.forEach((e) => {
       const card = document.createElement('div');
@@ -121,18 +133,13 @@
       card.dataset.val = e;
       card.onclick = () => {
         if (card.innerText !== "?" || flipped.length === 2) return;
-        card.innerText = e;
-        flipped.push(card);
+        card.innerText = e; card.classList.add('flipped'); flipped.push(card);
         if (flipped.length === 2) {
           if (flipped[0].dataset.val === flipped[1].dataset.val) {
-            matched++;
-            flipped = [];
-            if (matched === 4) document.getElementById('memStatus').innerText = "Gagné !";
+            matched++; flipped = [];
+            if (matched === 4) document.getElementById('memStatus').innerText = "Bien joué ! ✨";
           } else {
-            setTimeout(() => {
-              flipped.forEach(c => c.innerText = "?");
-              flipped = [];
-            }, 800);
+            setTimeout(() => { flipped.forEach(c => { c.innerText = "?"; c.classList.remove('flipped'); }); flipped = []; }, 800);
           }
         }
       };
@@ -140,61 +147,112 @@
     });
   }
 
-  // 2. RÉFLEXE
+  // 2. COULEUR ONGLES
+  function startColor() {
+    title.innerText = "💅 Couleur Ongles";
+    const colors = ['#ff69b4', '#dda0dd', '#87ceeb', '#ffb6c1'];
+    const target = colors[Math.floor(Math.random() * 4)];
+    area.innerHTML = `<p style="margin-bottom:20px; color:#d81b60; font-weight:bold;">Trouve la bonne couleur.</p>
+      <div style="display:flex; gap:15px;">${colors.map(c => `<div onclick="checkColor('${c}', '${target}')" style="width:60px; height:80px; background:${c}; border-radius: 30px 30px 10px 10px; cursor:pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);"></div>`).join('')}</div>
+      <h3 id="colorResult" class="status-text"></h3>`;
+  }
+  function checkColor(c, target) {
+    document.getElementById('colorResult').innerText = (c === target) ? "Parfait ! 💖" : "Essaie encore.";
+  }
+
+  // 3. RÉFLEXE
   function startReflex() {
     title.innerText = "⚡ Réflexe";
-    area.innerHTML = `
-      <p style="color:#666; margin-bottom:20px;">Clique dès que la boîte devient verte.</p>
-      <div id="reflexBox" class="reflex-box" style="background:#141417; border:1px solid #27272a;">Attends...</div>
-    `;
+    area.innerHTML = `<p style="margin-bottom:20px; color:#d81b60;">Clique quand c'est rose !</p>
+      <div id="reflexBox" style="width:200px; height:200px; background:#eee; border-radius:20px; display:flex; justify-content:center; align-items:center; font-size:20px; font-weight:bold; color:#888;">Attends...</div>`;
     const box = document.getElementById('reflexBox');
-    const delay = Math.random() * 3000 + 2000;
-    
     setTimeout(() => {
-      box.style.background = '#22c55e';
-      box.innerText = 'CLIQUE !';
+      box.style.background = '#ff69b4'; box.style.color = '#fff'; box.innerText = 'CLIQUE !';
       const start = Date.now();
       box.onclick = () => {
         const time = Date.now() - start;
-        box.style.background = '#141417';
-        box.innerText = `${time} ms`;
+        box.style.background = '#eee'; box.style.color = '#d81b60'; box.innerText = `${time} ms`;
         box.onclick = null;
       };
-    }, delay);
+    }, Math.random() * 3000 + 2000);
   }
 
-  // 3. DEVINE LE NOMBRE
-  function startGuess() {
-    title.innerText = "🔢 Devine le Nombre";
-    const secret = Math.floor(Math.random() * 50) + 1;
-    area.innerHTML = `
-      <p style="color:#666; margin-bottom:15px;">Entre 1 et 50.</p>
-      <input type="number" id="guessInput" class="input-game" placeholder="Ton nombre...">
-      <button class="btn-game" onclick="checkGuess(${secret})">Valider</button>
-      <h3 id="guessResult" style="margin-top:20px;"></h3>
-    `;
+  // 4. QUIZ MODE
+  function startQuiz() {
+    title.innerText = "🧠 Quiz Mode";
+    area.innerHTML = `<p style="margin-bottom:20px; color:#d81b60; font-weight:bold;">Quelle est la couleur la plus tendance cet été ?</p>
+      <button class="btn-game" onclick="alert('Oui ! Le Rose Fuchsia est partout. 🌸')">Rose Fuchsia</button>
+      <button class="btn-game" style="background:#ccc; color:#333; margin-top:10px;" onclick="alert('Non, c\\'est le rose !')">Noir</button>`;
   }
-  
+
+  // 5. TENUE PARFAITE
+  function startOutfit() {
+    title.innerText = "👗 Tenue Parfaite";
+    area.innerHTML = `<p style="margin-bottom:20px; color:#d81b60; font-weight:bold;">Quel sac va avec cette robe rose ?</p>
+      <div style="font-size:60px; margin-bottom:20px;">👗</div>
+      <button class="btn-game" onclick="alert('Bien sûr ! Le sac à main rose est parfait. 👜')">👜</button>
+      <button class="btn-game" style="background:#ccc; color:#333; margin-top:10px;" onclick="alert('Non, ça ne va pas ensemble...')">🎒</button>`;
+  }
+
+  // 6. PFC
+  function startRPS() {
+    title.innerText = "👛 PFC Glamour";
+    area.innerHTML = `<h1 id="rpsEmoji" style="font-size:60px; margin-bottom:20px;">🤔</h1>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-game" onclick="playRPS('💍')">💍</button>
+        <button class="btn-game" onclick="playRPS('👛')">👛</button>
+        <button class="btn-game" onclick="playRPS('👠')">👠</button>
+      </div>
+      <h3 id="rpsResult" class="status-text"></h3>`;
+  }
+  function playRPS(player) {
+    const choices = ['💍', '👛', '👠'];
+    const bot = choices[Math.floor(Math.random() * 3)];
+    document.getElementById('rpsEmoji').innerText = `${player} VS ${bot}`;
+    const res = document.getElementById('rpsResult');
+    if (player === bot) res.innerText = "Égalité !";
+    else if ((player === '💍' && bot === '👠') || (player === '👛' && bot === '💍') || (player === '👠' && bot === '👛')) res.innerText = "Gagné ! ✨";
+    else res.innerText = "Perdu... 💔";
+  }
+
+  // 7. CIBLE
+  function startTarget() {
+    title.innerText = "🎯 Cible Cœur";
+    area.innerHTML = `<div id="targetArea" style="position:relative; width:100%; height:250px; background:#fff; border:2px dashed #f8bbd0; border-radius:20px; overflow:hidden;">
+        <div id="target" onclick="hitTarget()" style="position:absolute; width:50px; height:50px; display:flex; justify-content:center; align-items:center; font-size:30px; cursor:pointer;">💖</div>
+      </div>
+      <h3 id="score" class="status-text">Score: 0</h3>`;
+    moveTarget();
+    window.targetScore = 0;
+  }
+  function moveTarget() {
+    const t = document.getElementById('target');
+    if (!t) return;
+    const area = document.getElementById('targetArea');
+    t.style.left = Math.random() * (area.clientWidth - 50) + 'px';
+    t.style.top = Math.random() * (area.clientHeight - 50) + 'px';
+  }
+  function hitTarget() {
+    window.targetScore++;
+    document.getElementById('score').innerText = `Score: ${window.targetScore}`;
+    moveTarget();
+  }
+
+  // 8. DEVINE
+  function startGuess() {
+    title.innerText = "🔢 Devine";
+    const secret = Math.floor(Math.random() * 20) + 1;
+    area.innerHTML = `<p style="margin-bottom:15px; color:#d81b60;">Devine le nombre entre 1 et 20.</p>
+      <input type="number" id="guessInput" class="input-game" placeholder="?">
+      <button class="btn-game" onclick="checkGuess(${secret})">Valider</button>
+      <h3 id="guessResult" class="status-text"></h3>`;
+  }
   function checkGuess(secret) {
     const val = parseInt(document.getElementById('guessInput').value);
     const res = document.getElementById('guessResult');
-    if (val === secret) res.innerText = "Gagné !";
-    else if (val < secret) res.innerText = "Plus grand.";
-    else res.innerText = "Plus petit.";
-  }
-
-  // 4. CLICKER
-  function startClicker() {
-    title.innerText = "👆 Clicker";
-    let score = 0;
-    area.innerHTML = `
-      <h3 id="clickScore" style="font-size:40px; margin-bottom:20px;">0</h3>
-      <button id="clickBtn" class="btn-game" style="font-size:24px; padding:30px 50px;">Clique</button>
-    `;
-    document.getElementById('clickBtn').onclick = () => {
-      score++;
-      document.getElementById('clickScore').innerText = score;
-    };
+    if (val === secret) res.innerText = "Gagné ! 💖";
+    else if (val < secret) res.innerText = "Plus grand ! ⬆️";
+    else res.innerText = "Plus petit ! ⬇️";
   }
 </script>
 
